@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Монитор каналов</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f3ee;color:#192f31;font:16px/1.5 "Segoe UI",sans-serif}main{max-width:1120px;margin:auto;padding:36px 5%}header{background:#173e40;color:white;padding:28px 5%;border-radius:16px}h1{font-size:clamp(28px,5vw,52px);margin:0;letter-spacing:-.04em}h2{font-size:21px;margin:0 0 12px}p{margin:6px 0 14px}section{background:white;border:1px solid #d6dfd8;border-radius:12px;padding:20px;margin-top:16px}.controls{display:flex;gap:14px;flex-wrap:wrap;align-items:end}label{display:grid;gap:4px}select,button,input{font:inherit;padding:6px;max-width:100%}button{cursor:pointer}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{text-align:left;padding:8px;border-bottom:1px solid #dde3dc}article{padding:10px 0;border-top:1px solid #dde3dc}article p{white-space:pre-wrap;overflow-wrap:anywhere}small{color:#486061}.scroll{overflow:auto}.bar{height:8px;width:90px;background:#e8ede7}.bar i{display:block;height:100%;background:#137b72}summary{cursor:pointer}#status{margin-top:12px}
+[hidden]{display:none!important}blockquote{margin:12px 0 20px;padding:18px;border-left:4px solid #137b72;background:#f4f7f4;white-space:pre-wrap;overflow-wrap:anywhere}button[aria-pressed="true"]{background:#173e40;color:white}progress{width:100%;accent-color:#137b72}#annotation hr{margin:22px 0;border:0;border-top:1px solid #ddd}caption{text-align:left;font-weight:bold;margin:16px 0 6px}#clusterList details,#phraseTrends details{padding:9px 0;border-bottom:1px solid #d6dfd8}#phraseTrends{margin-bottom:20px}#matrices button{width:100%;background:transparent;border:0;text-decoration:underline}article{overflow-wrap:anywhere}body{background:#f4f5fa;color:#19243e;font:15px/1.55 "Segoe UI",sans-serif}
+main{max-width:1280px;padding:24px 4% 72px}
+header{background:#18223e;border-radius:20px;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;padding:26px 32px}
+h1{font-size:clamp(26px,4vw,38px);font-weight:650}header p{margin:0;color:#d4d9f3}
+section{border:1px solid #e1e4ef;border-radius:16px;padding:22px;box-shadow:0 3px 9px #1f285006;min-width:0}
+button,select,input{font:inherit;border:1px solid #d5daea;border-radius:9px;padding:9px 13px;background:white;color:#243254;min-width:0}
+button{font-weight:600}button:hover:enabled,summary:hover{color:#5041cb;border-color:#8578df}
+button:disabled{opacity:.5;cursor:default}
+#switchMode,#finish:enabled,#next:enabled,#choices button[aria-pressed=true]{background:#5b4bd3;color:white;border-color:#5b4bd3}
+#switchMode{background:#e4e0ff;color:#31267c}
+#annotation{max-width:920px;margin:26px auto;padding:clamp(16px,4vw,42px)}
+#annotation h2{font-size:27px}#fragment{font-size:19px;line-height:1.6;border-color:#695add;background:#f5f5ff;border-radius:8px}
+progress{accent-color:#5b4bd3}#choices button{flex:1}
+small,label,#kpis section{color:#52607a}h2{font-size:20px;letter-spacing:-.02em}
+.grid,#kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+#kpis{grid-template-columns:repeat(3,minmax(0,1fr))}#kpis strong{display:block;color:#20294a;font-size:32px}
+.plot{height:265px;position:relative}#topicList{margin-top:16px}
+.topicRow{display:grid;grid-template-columns:170px 1fr 115px;width:100%;text-align:left;align-items:center;gap:14px;border:0;margin:3px 0}
+.topicRow span{background:#eceefa;border-radius:8px;overflow:hidden}.topicRow i{display:block;height:11px;background:#7364de}
+.topicRow[aria-pressed=true]{background:#eeebff;color:#4232b4}
+#storage{color:#5041ad;font-size:14px}#files{width:100%;max-width:330px}
+.controls label{max-width:100%}#dashboard>section.controls label{flex:1;min-width:150px}
+th{background:#f4f6fb}td,th{border-color:#e7eaf2}summary{font-weight:600}a{color:#5142c5}
+@media(max-width:760px){.grid{grid-template-columns:1fr;gap:0}#kpis{gap:5px}#kpis section{padding:10px;font-size:12px}#kpis strong{font-size:22px}.topicRow{grid-template-columns:1fr 85px;padding:7px;gap:4px;font-size:13px}.topicRow span{grid-row:2;grid-column:1/3}header,section{padding:16px}#choices{gap:6px}#choices button{padding:8px;font-size:13px}}
+:root{--surface:#fff;--ink:#172846;--muted:#556680;--line:#dce4ef;--back:#f2f5fa;--accent:#4b46ba}
+body.night{--surface:#19253b;--back:#101a2b;--ink:#eff4ff;--muted:#b9c9df;--line:#34435b;--accent:#b6baff;color-scheme:dark}
+body{background:var(--back);color:var(--ink)}.offpage{display:none!important}
+nav{position:fixed;inset:0 auto 0 0;width:222px;display:flex;flex-direction:column;gap:6px;padding:32px 16px;background:#14213a;color:white;overflow:auto}
+nav strong{font-size:21px;padding:0 12px 30px;letter-spacing:-.6px}
+nav strong i{display:inline-block;background:linear-gradient(130deg,#746afa,#46d9c4);width:20px;height:20px;border-radius:6px;vertical-align:-3px;margin-right:10px}
+nav button,nav button:hover:enabled{color:#d7e1fa;background:transparent;border:0;text-align:left;padding:13px 15px}
+nav button[aria-current=true],nav button:hover:enabled{background:#374573;color:white}
+nav #toggleTheme{margin-top:auto;border:1px solid #435071}
+main{margin:0 auto 0 222px;padding:26px 4% 72px;max-width:1600px}
+header{background:none;padding:0 0 6px;color:var(--ink)}header p,small,label,#storage,#kpis section{color:var(--muted)}
+section,select,input,button,.topicRow{background:var(--surface);color:var(--ink);border-color:var(--line)}
+#kpis strong{color:var(--ink);font-size:35px;font-weight:650}
+#kpis section{border-top:3px solid #7366dc}#kpis section:nth-child(2){border-top-color:#17a48a}#kpis section:last-child{border-top-color:#df686f}
+td,th,article,#phraseTrends details,#clusterList details{border-color:var(--line)}th,#fragment{background:var(--back)}
+#emotionTags details{padding:10px 0;border-bottom:1px solid var(--line)}
+#exportExcel,#compareModels,#runBenchmark{background:#5953cc;color:white;border:0}
+a,button:hover:enabled,summary:hover{color:var(--accent)}
+.night #matrices td[style]{color:#16223a}.night #matrices td[style*="transparent"]{color:white}.night #matrices button{color:inherit}
+#dashboard{display:flex;flex-direction:column}#dashboard>section.controls{order:-4}#kpis{order:-3}#plots{order:-2}
+#dashboard>*{min-width:0}#annotation{margin-top:16px}#lemmaMode{accent-color:#5953cc}
+@media(max-width:900px){nav{position:static;width:auto;flex-direction:row;overflow-x:auto;padding:10px}nav button{white-space:nowrap}nav strong{display:none}main{margin:0;padding:16px 3%}nav #toggleTheme{margin:0}h1{font-size:28px}}
+
+#periodHint{color:var(--muted);font-variant-numeric:tabular-nums;font-size:14px}
+#dashboard>section.controls{padding:16px;gap:12px}
+#dashboard>section.controls label{min-width:132px;font-size:13px;font-weight:600}
+#dashboard>section.controls select,#dashboard>section.controls input{font-size:14px;font-weight:400;width:100%}
+#morphRun{background:#5248bd;color:white}
+#kpis section{position:relative;overflow:hidden;padding:18px 22px}
+#kpis strong{letter-spacing:-.04em}
+#annotation progress{height:12px}#clusterList details,#semanticGroups details{padding:10px 0}
+#annotation .scroll{margin-bottom:18px}#annotation{max-width:1060px}
+#dashboard>section:has(#brief){order:-1}
+#dashboard>section:has(#brief) p{max-width:90ch}
+#dashboard>section:has(#morphRun){order:-2}
+body:has([data-page="labels"][aria-current="true"]) #periodHint{display:none}
+@media(max-width:760px){#kpis section:after{display:none}#kpis section{padding:10px}#kpis strong{font-size:24px}#dashboard>section.controls label{min-width:118px}#dashboard>section.controls{padding:10px}#annotation{padding:12px}#fragment{font-size:16px}nav button{padding:10px}main{overflow-wrap:anywhere}table{overflow-wrap:normal}}
+@media(max-width:900px){
+ nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:8px;overflow:visible}
+ nav button,nav button:hover:enabled{padding:9px 2px;text-align:center;font-size:clamp(11px,3.2vw,14px)}
+ nav #toggleTheme{grid-column:1/-1;padding:5px}
+ #dashboard>section.controls label:last-child{flex-basis:100%}
+}
+@media(max-width:420px){#kpis section{padding:9px 6px}#kpis section{font-size:11px}}
+/* local-fonts */
+:root{--back:#f5f6fb;--surface:#fff;--line:#e6e8f1;--ink:#191d38;--muted:#626982;--accent:#6251d9;--hint:#f1efff}
+body.night{--hint:#343357;--back:#101424;--surface:#1a2035;--ink:#f3f5ff;--muted:#b3bcd2;--line:#303954}
+body{font:14px/1.5 Inter,"Segoe UI",sans-serif;letter-spacing:-.012em}
+nav{width:218px;background:#191c36;padding:27px 15px 20px;gap:6px;box-shadow:0 0 0 1px #11142a}
+nav strong{font-size:20px;display:flex;align-items:center;gap:10px;padding:0 5px 35px;letter-spacing:-.8px;color:white}
+nav strong:before{content:var(--logo);font:25px Icons;display:grid;place-items:center;background:linear-gradient(145deg,#9789ff,#674deb);width:36px;height:36px;border-radius:12px}
+nav button,nav button:hover:enabled,nav #toggleTheme{display:flex;align-items:center;gap:12px;padding:12px 13px;font-size:13px;font-weight:500;letter-spacing:0;border-radius:10px;color:#c1c6de}
+nav button:before,#exportExcel:before,.statIcon:before,#resetAll:before{content:var(--icon);font:20px Icons}
+nav button[aria-current=true],nav button[aria-current=true]:hover{background:#6557e7;color:white;box-shadow:0 4px 14px #11093140}
+nav button[aria-current=true]:after{content:"";width:6px;height:6px;background:#fff;border-radius:50%;margin-left:auto}
+nav button[data-page=sources]{margin-top:22px}
+nav #toggleTheme{border-color:#393c58;justify-content:center}
+nav .navCaption{font-size:10px;letter-spacing:.13em;font-weight:600;color:#959dbb;padding:0 13px 10px}
+main{margin-left:218px;padding:30px clamp(20px,3vw,54px) 60px;max-width:1750px}
+header{gap:12px;padding:0 0 5px}h1{font-size:30px;letter-spacing:-1.3px;font-weight:700}
+header p{font-size:13px;margin:2px 0 0}#periodHint{font-size:12px}
+h2,#annotation h2{font-size:17px;font-weight:650;letter-spacing:-.5px}
+h3{font-size:15px;margin-top:22px}
+button,input,select{font-family:inherit;font-weight:500;font-size:13px;border-radius:9px}
+section{box-shadow:0 2px 4px #26295104;border-radius:17px;padding:21px;margin-top:18px}
+#exportExcel{display:flex;align-items:center;gap:8px;padding:11px 16px;background:#6353df;color:white;font-size:13px;font-weight:600;border-radius:10px}
+#exportExcel:before{font-size:18px}
+#dashboard>section.controls{box-shadow:none;background:transparent;border:none;padding:0;gap:10px;align-items:end;margin-top:17px;margin-bottom:3px}
+#dashboard>section.controls label{font-size:11px;gap:5px;font-weight:550;min-width:120px}
+#dashboard>section.controls select,#dashboard>section.controls input{font-size:12px;height:41px;font-weight:500;padding:8px 11px;text-overflow:ellipsis}
+#dashboard>section.controls label:first-child{flex:1.15}
+#resetAll{height:41px;width:41px;display:grid;place-items:center;padding:0}
+#kpis{grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
+#kpis section{padding:17px 18px 15px;border:1px solid var(--line);font-size:12px;font-weight:500;color:var(--muted)}
+.statIcon{background:var(--tint);color:var(--color);display:inline-grid;place-items:center;width:31px;height:31px;border-radius:10px;margin-right:9px;vertical-align:middle}
+.statIcon:before{font-size:18px}
+.metricLine{display:flex;align-items:end;justify-content:space-between;margin-top:13px;gap:8px}
+#kpis strong{font-size:31px;font-weight:680;line-height:1.1;letter-spacing:-1.2px}
+.metricLine canvas{width:45%;height:34px;max-width:106px}
+#plots{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(285px,1fr);gap:0 17px}
+#plots .grid{display:contents}
+#plots .plot{height:250px}#plots section{padding:21px}
+#plots .tonesPanel{grid-column:1;grid-row:1}
+#plots .distribution{grid-column:2;grid-row:1}
+#plots h2{margin-bottom:18px}
+#plots .topicPanel{grid-column:1;grid-row:2}
+#plots .volumePanel{grid-column:2;grid-row:2}
+#plots .volumePanel .plot{height:208px}
+#plots .topicRow{grid-template-columns:132px 1fr 90px;padding:10px 0;gap:10px;font-size:13px;font-weight:500}
+.topicRow span{background:var(--back)}.topicRow i{height:8px;background:#7361eb}
+.topicRow[aria-pressed=true]{background:var(--hint);color:var(--accent)}
+.ring{position:relative;margin:0 auto;width:166px;height:166px}
+.ringCenter{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;pointer-events:none;color:var(--muted);font-size:11px}
+.ringCenter b{color:var(--ink);font-size:27px;line-height:1.2;letter-spacing:-1px}
+#ringLegend{display:grid;gap:7px;margin:16px 3px 0}
+#ringLegend div{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--muted)}
+#ringLegend i{width:9px;height:9px;border-radius:50%}#ringLegend b{margin-left:auto;color:var(--ink);font-weight:600}
+#ringLegend em{font-style:normal;width:40px;text-align:right}
+#feedSize,#selection,#progressText{font-weight:600;color:var(--accent)}
+#posts article,#review article{padding:18px 0}#posts article p{line-height:1.7;max-width:90ch}
+#choices button{padding:14px;border-radius:12px}#choices button:first-child{border-color:#e88291}#choices button:last-child{border-color:#37c39a}
+#fragment{padding:26px;line-height:1.7}
+#clusterList summary,#semanticGroups summary{font-weight:500}
+#annotation progress{height:14px}
+th{font-size:12px;color:var(--muted);font-weight:600}td{font-size:13px;padding:12px 9px}
+body:has([data-page="labels"][aria-current="true"]) #exportExcel,body:has([data-page="sources"][aria-current="true"]) #exportExcel{display:none}
+@media(min-width:901px) and (max-width:1130px){nav{width:190px;padding:24px 10px}main{margin-left:190px;padding:22px 18px}nav strong{font-size:17px}#kpis section{padding:12px}#kpis{gap:9px}.statIcon{margin-right:5px}#plots .topicRow{grid-template-columns:1fr 70px}#plots .topicRow span{grid-row:2;grid-column:1/3}}
+@media(max-width:900px){nav{width:100%;padding:8px;gap:4px}nav strong,nav .navCaption,nav button[aria-current=true]:after,nav button:before{display:none}nav button,nav button:hover:enabled,nav #toggleTheme{margin:0!important;padding:8px 1px;font-size:12px;justify-content:center}main{margin:0;padding:16px}#kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}#kpis section{margin-top:10px;padding:12px}#kpis strong{font-size:25px}.metricLine{margin-top:9px}#plots{display:block}#plots .grid{display:contents}#plots .topicRow{grid-template-columns:1fr 80px}#plots .topicRow span{grid-row:2;grid-column:1/3}header p{font-size:12px}#periodHint{font-size:11px}#exportExcel{padding:9px 11px}#dashboard>section.controls label:first-child{flex:1}#dashboard>section.controls label{min-width:128px}}
+@media(max-width:460px){#kpis section{font-size:11px}.statIcon{width:24px;height:24px;margin-right:6px}#plots section{padding:15px}#plots h2{font-size:16px}#plots .plot{height:230px}nav button,nav button:hover:enabled{font-size:11px}}
+nav [data-page=overview]{--icon:"\f02c"}
+nav [data-page=emotions]{--icon:"\eaf7"}
+nav [data-page=research]{--icon:"\ebd2"}
+nav [data-page=feed]{--icon:"\eafd"}
+nav [data-page=sources]{--icon:"\ea88"}
+nav [data-page=labels]{--icon:"\ef86"}
+#toggleTheme{--icon:"\eaf8"}
+#exportExcel{--icon:"\ea96"}
+#resetAll{--icon:"\eb13"}
+nav strong{--logo:"\ed23"}
+nav strong:before{flex:none}nav strong{font-size:19px}#kpis section:nth-child(n){border:1px solid var(--line)}.ringCenter{pointer-events:none}body.night{--ink:#f2f4ff;--muted:#b2bdd6;--surface:#1a2036;--line:#303952;--back:#101424;--hint:#29294b}
+nav button:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid #9a8aff;outline-offset:3px}
+#dashboard>section:not(.controls) h2,#annotation h2{display:flex;align-items:center;gap:12px}
+.iconTitle h2:before,#annotation h2:before{content:var(--glyph);display:inline-grid;place-items:center;flex:none;width:34px;height:34px;border-radius:11px;background:var(--hint);color:var(--accent);font:20px Icons}
+#dashboard .iconTitle h2,#annotation h2{font-size:18px;margin-bottom:16px}
+#dashboard .iconTitle>p,#annotation>p,#humanResults>p{color:var(--muted);max-width:90ch;line-height:1.7}
+#dashboard .iconTitle small{display:block;line-height:1.6}
+#dashboard .iconTitle>details,#annotation>details,#humanResults>details{background:var(--back);padding:14px 16px;border-radius:10px;margin:12px 0}
+#dashboard .iconTitle>details p,#annotation>details p{margin:12px 0 0}
+#dashboard .iconTitle>button,#saveLabels,#next:enabled,#morphRun,#finish:enabled{padding:11px 16px}
+#emotionTiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0 24px}
+#emotionTiles div{background:var(--back);padding:15px 17px;border-radius:13px;border:1px solid var(--line);font-size:13px}
+#emotionTiles b{display:block;font-size:26px;margin:7px 0;letter-spacing:-1px}
+#emotionTiles span{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
+#emotionTiles i{display:block;width:100%;height:4px;border-radius:6px;background:linear-gradient(to right,var(--tone) var(--progress),var(--line) var(--progress))}
+#emotionTags{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0}
+#emotionTags details,#semanticGroups details,#clusterList details{padding:14px;background:var(--back);border:1px solid var(--line);border-radius:11px}
+#emotionTags details[open]{grid-column:1/-1}
+#emotionTags summary,#semanticGroups summary,#clusterList summary{font-size:13px;font-weight:550}
+#semanticGroups,#clusterList{display:grid;gap:9px;margin:14px 0}
+#researchLinks{order:-3;display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+#researchLinks button{border-radius:30px;font-size:12px;padding:8px 14px}
+#researchLinks button:first-child{color:var(--accent);background:var(--hint);border-color:transparent}
+#dashboard #morphTest{order:0}
+#silhouette,#progressText,#storage,#feedSize{background:var(--hint);color:var(--accent);padding:9px 13px;border-radius:10px;width:fit-content;font-size:13px;font-weight:600}
+#silhouette{margin:15px 0 6px}
+#lemmaMode{width:17px;height:17px;vertical-align:middle}
+#lemmaStatus{margin:6px 0 14px}
+#clusterCount,#representation{max-width:340px}
+#semanticView,#mapPanel{margin-top:20px}
+#selectedPost:empty,#semanticPost:empty{display:none}
+#dashboard .iconTitle .scroll{border-radius:12px;border:1px solid var(--line);margin:12px 0}
+#dashboard .iconTitle td,#dashboard .iconTitle th{padding:14px;font-variant-numeric:tabular-nums}
+#dashboard .iconTitle td:last-child{font-weight:600}
+#dashboard #feedPanel{border:none;background:none;box-shadow:none;padding:0}
+#feedPanel h2{display:none!important}
+#feedPanel>label{font-size:0;display:block}
+#searchFeed{display:block;width:100%;height:46px;font-size:14px;padding-left:16px;border-radius:12px}
+#feedSize{margin:12px 0}
+#posts{display:grid;gap:13px;margin:15px 0}
+#posts article{background:var(--surface);padding:20px 22px;border:1px solid var(--line);border-radius:16px}
+#posts article p{margin:15px 0;line-height:1.7;max-width:90ch}
+#posts article>a{display:inline-block;margin-top:13px;text-decoration:none;font-size:12px;font-weight:600}
+.postHeading,.predictions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.postHeading strong{font-size:14px}.postHeading time{margin-left:auto;color:var(--muted);font-size:12px}
+.postHeading span,.predictions span{padding:6px 10px;border-radius:8px;font-size:12px;background:var(--back);color:var(--muted)}
+.postHeading span:first-of-type{background:var(--hint);color:var(--accent)}
+.predictions span[data-tone="1"]{background:#1eb8891b;color:#08765e}
+.predictions span[data-tone="-1"]{background:#e9476318;color:#ad304b}
+.night .predictions span[data-tone="1"]{color:#55dfb4}
+.night .predictions span[data-tone="-1"]{color:#ff93a5}
+#dashboard #importPanel{order:-1}
+#importPanel .controls{align-items:center}
+#importPanel .fileArea{flex-basis:100%;padding:24px;text-align:center;border-radius:14px;border:1px dashed #8174e7;background:var(--hint);cursor:pointer;justify-items:center;gap:9px;font-size:14px}
+.fileArea:before{content:var(--upload);font:32px Icons;color:var(--accent)}
+input[type=file]{padding:6px;max-width:100%;font-size:12px}
+input[type=file]::file-selector-button{background:#6254dd;color:white;border:0;border-radius:7px;padding:9px 12px;cursor:pointer;margin-right:10px}
+#status{margin-top:17px}
+#annotation{padding:clamp(16px,3vw,34px);max-width:1080px}
+#annotation hr{border-color:var(--line);margin:24px 0}
+#annotation #progressText{margin:18px 0 5px}
+#progressBar{appearance:none;height:7px;border:0;border-radius:6px;overflow:hidden}
+#progressBar::-webkit-progress-bar{background:var(--line)}
+#progressBar::-webkit-progress-value{background:linear-gradient(90deg,#7761ed,#36b8ca)}
+#position{color:var(--muted);font-size:13px}
+#fragment{border:1px solid var(--line);border-left:4px solid #7968ed;border-radius:12px;background:var(--back);font-size:17px;min-height:110px}
+#choices button{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--back);border-color:var(--line);font-weight:600}
+#choices button:before{content:var(--face);font:22px Icons;color:var(--facecolor)}
+#choices button[aria-pressed=true]{background:var(--hint);color:var(--ink);border-color:var(--facecolor);box-shadow:inset 0 0 0 1px var(--facecolor)}
+#selection{margin:14px 0;font-size:13px}#finish{margin-left:auto}
+#saveInfo{display:block;margin-top:12px}
+@media(max-width:760px){#emotionTiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#emotionTiles div{padding:12px 9px;font-size:11px}#emotionTags{grid-template-columns:1fr}#choices button{flex-direction:column;gap:5px;font-size:11px;padding:12px 4px}#finish{margin:0;width:100%}#fragment{padding:16px;font-size:15px}#posts article{padding:15px}.postHeading time{margin:0}.fileArea{min-width:0}#importPanel .fileArea{padding:16px 6px}#importPanel #files{width:100%;max-width:240px}#annotation .controls label{min-width:0}#restoreLabels{width:100%}#researchLinks button{flex:1 1 43%}#dashboard .iconTitle h2{font-size:16px}}
+#feedPanel{--glyph:"\eafd"}#importPanel{--glyph:"\ea88"}#watchPanel{--glyph:"\ea70"}#emotionPanel{--glyph:"\eaf7"}#clusterPanel{--glyph:"\ee2f"}#modelPanel{--glyph:"\ebd2"}#speedPanel{--glyph:"\ea38"}#annotation{--glyph:"\ef86"}#morphTest{--glyph:"\ea03"}#importPanel{--upload:"\ea75"}#choices [data-v="-1"]{--face:"\eaf6";--facecolor:#f36b7d}#choices [data-v="0"]{--face:"\eaf5";--facecolor:#998bff}#choices [data-v="1"]{--face:"\eaf4";--facecolor:#19b692}
+#dashboard #morphTest{order:0}#dashboard #clusterPanel{order:-1}#dashboard #researchLinks{order:-3}#dashboard #morphTest{order:0!important}#morphTest:has(#morphRows:empty) .scroll{display:none}#modelPanel:has(#compareResult:empty) .scroll{display:none}#speedPanel:has(#timings:empty) table{display:none}
+:root{--accent:#3f6383;--hint:#e8eff5;--back:#f2f5f7;--ink:#24313e;--line:#dce4e9}
+body.night{--back:#15191e;--surface:#1e242b;--line:#313942;--ink:#e0e6eb;--muted:#a3afbd;--hint:#2a3744;--accent:#a3bfd8}
+nav{background:#1a2027;box-shadow:0 0 0 1px #303841}
+nav strong{color:#e1e7ef}nav strong:before{background:#34495e;color:#b5cee4}
+nav button,nav #toggleTheme{color:#afbbc8}
+nav button[aria-current=true],nav button[aria-current=true]:hover,nav button:hover:enabled{background:#304153;box-shadow:none;color:#dfebf7}
+nav button[aria-current=true]:after{background:#93b2cf}
+nav #toggleTheme{border-color:#37414c}nav .navCaption{color:#909dab}
+#kpis section:nth-child(n){border-color:var(--line)}
+.statIcon{background:var(--hint);color:var(--accent)}
+#exportExcel,#morphRun,#compareModels,#runBenchmark,#next:enabled,#finish:enabled,input[type=file]::file-selector-button{background:#405f7b;color:#f1f6fa}
+#exportExcel:hover:enabled,#morphRun:hover:enabled,#compareModels:hover:enabled,#runBenchmark:hover:enabled,#next:hover:enabled,#finish:hover:enabled{background:#507391;color:white}
+.topicRow i,.bar i{background:#829cba}
+#annotation progress::-webkit-progress-value{background:#829cba}
+#fragment{border-left-color:#829cba}
+#importPanel .fileArea{border-color:#627c92}
+#lemmaMode, input[type=checkbox]{accent-color:#688ba8}
+button:hover:enabled{border-color:#758fa7}
+#choices button[data-v="-1"]{--facecolor:#ce897f}
+#choices button[data-v="0"]{--facecolor:#829cba}
+#choices button[data-v="1"]{--facecolor:#70ad9d}
+.night .predictions span[data-tone="1"]{color:#99c9b9;background:#263b38}
+.night .predictions span[data-tone="-1"]{color:#dfaaa1;background:#3c2d2e}
+.night #matrices td[style]:not([style*="transparent"]){background:#303943!important;color:#dce5ef}
+.night #matrices td[style*="220, 239"]{background:#29413c!important;color:#b9dacf}
+.night #matrices td[style*="251, 232"]{background:#423332!important;color:#e0b2aa}
+:focus-visible{outline-color:#89aac6!important}
+:root{--accent:#356446;--hint:#dfeddf;--back:#f5f6f1;--ink:#17231c;--line:#dde2db;--muted:#58685d;--action:#224f38;--onaction:#fff}
+body.night{--back:#101211;--surface:#191c1b;--ink:#f2f4ee;--muted:#a3aca6;--line:#2c312e;--hint:#2d372c;--accent:#bded92;--action:#bbee8c;--onaction:#172414}
+body{min-height:100vh;background:var(--back);font-size:14px}
+nav{position:static;width:auto;display:flex;flex-direction:row;align-items:center;padding:0 max(4vw,calc((100vw - 1360px)/2));gap:5px;height:76px;background:var(--back);border-bottom:1px solid var(--line);box-shadow:none;overflow:visible}
+nav .navCaption,nav button[aria-current=true]:after,nav button[data-page]:before{display:none}
+nav strong{display:flex;padding:0;margin-right:auto;font-size:21px;color:var(--ink);letter-spacing:-.9px;white-space:nowrap}
+nav strong:before{background:var(--action);color:var(--onaction);border-radius:50%;width:35px;height:35px;font-size:24px}
+nav button[data-page],nav button[data-page]:hover:enabled{margin:0!important;justify-content:center;flex:none;color:var(--muted);font-size:13px;font-weight:500;height:38px;border-radius:22px;padding:0 15px}
+nav button[data-page][aria-current=true],nav button[data-page]:hover:enabled{color:var(--ink);background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
+nav button[data-page][aria-current=true]{color:var(--accent);background:var(--hint);box-shadow:none}
+nav #toggleTheme,nav #toggleTheme:hover{width:39px;height:39px;padding:0;gap:0;flex:none;border-radius:50%;margin:0 0 0 auto!important;font-size:0;background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+main{margin:0 auto;width:92%;max-width:1360px;padding:34px 0 70px}
+header{display:flex;align-items:center;padding:0;gap:18px}header>div{margin-right:auto}
+header h1{font-size:clamp(34px,3vw,48px);font-weight:600;letter-spacing:-.055em;line-height:1.15}
+header p{font-size:14px;margin-top:8px}#periodHint{font-size:13px;font-variant-numeric:tabular-nums}
+#exportExcel,#morphRun,#compareModels,#runBenchmark,#next:enabled,#finish:enabled,input[type=file]::file-selector-button{background:var(--action);color:var(--onaction);border:0;font-weight:600;border-radius:10px}
+#exportExcel:hover:enabled,#morphRun:hover:enabled,#compareModels:hover:enabled,#runBenchmark:hover:enabled,#next:hover:enabled,#finish:hover:enabled{background:var(--action);color:var(--onaction);filter:brightness(.91)}
+#dashboard>section.controls{margin:26px 0 0;gap:12px}
+#dashboard>section.controls label{font-size:12px;font-weight:450;gap:7px}
+#dashboard>section.controls select,#dashboard>section.controls input,#resetAll{height:42px;border-radius:9px;font-size:13px;background:var(--surface);border-color:var(--line)}
+#kpis{gap:0;margin-top:26px;border-block:1px solid var(--line);padding:23px 0}
+#kpis section:nth-child(n){margin:0;background:none;box-shadow:none;border:0;border-left:1px solid var(--line);border-radius:0;padding:0 9%;font-size:13px;overflow:visible}
+#kpis section:first-child{padding-left:0;border-left:0}#kpis section:last-child{padding-right:0}
+#kpis .statIcon{display:none}#kpis strong{font-size:38px;font-weight:550;letter-spacing:-2px;line-height:1.05}
+#kpis .metricLine{margin-top:11px;align-items:center}#kpis .metricLine canvas{width:39%;max-width:118px}
+section{border-radius:18px;box-shadow:none}
+#plots{grid-template-columns:minmax(0,2.1fr) minmax(306px,1fr);gap:0 20px}
+#plots section{padding:25px 27px;margin-top:24px}#plots h2{font-size:19px;letter-spacing:-.65px;font-weight:570}
+.chartTop{display:flex;align-items:center;gap:12px;justify-content:space-between;margin-bottom:26px;flex-wrap:wrap}
+#plots .chartTop h2{margin:0}
+#toneMode{display:flex;padding:3px;background:var(--back);border-radius:10px;gap:2px;max-width:100%}
+#toneMode button{flex:1;background:none;color:var(--muted);padding:7px 11px;font-size:12px;border:0;white-space:nowrap}
+#toneMode button[aria-pressed=true]{color:var(--ink);background:var(--surface);box-shadow:0 1px 5px #0001}
+#toneMode button:before{content:"";display:inline-block;width:7px;height:7px;border-radius:8px;margin-right:6px;background:var(--dot)}
+#toneMode button:last-child:before{display:none}
+#plots .tonesPanel .plot{height:265px}
+#plots .distribution{display:flex;flex-direction:column;justify-content:space-between}
+.ring{width:168px;height:168px}.ringCenter b{font-size:31px;font-weight:550}
+#ringLegend{gap:9px}#ringLegend div{font-size:13px}#ringLegend em{width:46px}
+#plots .topicRow{padding:10px 0}.topicRow i,.bar i{background:var(--accent)}
+#fragment{border-left-color:var(--accent)}#importPanel .fileArea{border-color:var(--accent)}
+#annotation progress::-webkit-progress-value{background:var(--accent)}
+@media(max-width:1120px){nav{padding:0 3%;gap:2px}nav button[data-page],nav button[data-page]:hover:enabled{padding:0 9px;font-size:12px}nav strong{font-size:18px}#plots section{padding:20px}#plots{grid-template-columns:minmax(0,1.8fr) minmax(265px,1fr)}}
+@media(max-width:900px){nav{height:auto;display:grid;grid-template-columns:repeat(3,1fr);padding:14px 4%;gap:5px}nav strong{grid-column:1/3;grid-row:1}nav #toggleTheme{grid-column:3;grid-row:1}nav button[data-page],nav button[data-page]:hover:enabled{padding:0 3px;font-size:12px;height:32px}main{padding-top:22px}#plots{display:block}#kpis{grid-template-columns:repeat(2,1fr);row-gap:22px;padding:18px 0}#kpis section:nth-child(3){padding-left:0;border:0}#kpis section:nth-child(even){padding-right:0}#kpis strong{font-size:30px}#plots .topicRow{grid-template-columns:1fr 86px}#plots .tonesPanel .plot{height:232px}#toneMode button{font-size:11px;padding:7px 6px}#toneMode{width:100%}#toneMode button:before{display:none}#plots section{padding:17px;margin-top:16px}#periodHint{font-size:11px}header{gap:12px}#dashboard>section.controls{margin-top:16px;gap:9px}#dashboard>section.controls label{min-width:122px}#kpis section:nth-child(n){font-size:12px}}
+nav #toggleTheme:before{display:block}#toneMode button{flex:1 0 auto}#toneMode{flex-wrap:wrap}#toneMode button[aria-pressed=true]{background:var(--hint);color:var(--accent)}@media(max-width:460px){#toneMode button{font-size:10px;padding:8px 4px}} </style>
+<nav><strong>Телеметрия</strong><span class="navCaption">РАБОЧАЯ ОБЛАСТЬ</span><button data-page="overview">Мониторинг</button><button data-page="emotions">Эмоции</button><button data-page="research">Темы</button><button data-page="feed">Публикации</button><button data-page="sources">Загрузка данных</button><button data-page="labels">Оценка моделей</button><button id="toggleTheme" title="Переключить тему">Тёмная тема</button></nav>
+<script>try{document.body.classList.toggle("night",localStorage.getItem("monitor-theme")!=="light")}catch{document.body.classList.add("night")}</script><dialog id="drawer15" aria-label="Разбор публикации"><button id="dismiss15" aria-label="Закрыть">×</button><div id="post15"></div></dialog><main><header><div><h1 id="pageName">Мониторинг</h1><p>Аналитика Telegram-каналов</p></div><span id="periodHint"></span><button id="exportExcel">Экспорт в Excel</button><button hidden id="switchMode">Открыть мониторинг</button></header><section id="annotation">
+<h2>Сколько прогнозов совпало с вашей оценкой?</h2><p>Одни и те же 100 постов оценены дважды. При переключении меняются только оценки человека.</p><div id="simpleEval"></div><details id="passMore"><summary>Сравнить два прохода и скачать Excel</summary>
+<p>Контрольная выборка · 100 публикаций из исходной тысячи. Обновление мониторинга за три месяца не меняет контрольные тексты или прогнозы. При разметке учитывалась полярность события, включая его последствия. Оценки моделей отражают тональность текста, поэтому их расхождение с человеком может быть связано с разными критериями.</p>
+<!-- comparison -->
+<div id="passes">
+<h3>Один набор прогнозов · два прохода</h3>
+<div id="passCards"></div>
+<p>При повторной оценке совпадений с RuBERT стало на 29 больше в первой группе и на 9 меньше во второй. Доля нейтральных оценок выросла с 48 до 70 %. Преимущество RuBERT над ответом «всегда нейтрально» сократилось с 7 до 5 п. п.</p>
+<details><summary>Сравнить 12 методов и нейтральный прогноз</summary>
+<div class="scroll"><table><thead><tr><th>Метод</th><th>Accuracy Ⅰ</th><th>Accuracy Ⅱ</th><th>Δ, п. п.</th><th>Macro-F1 Ⅰ</th><th>Macro-F1 Ⅱ</th></tr></thead><tbody id="passScores"></tbody></table></div></details>
+<details><summary>Переходы между классами и оценки по постам</summary>
+<p>Строки показывают первую оценку, столбцы — повторную. Один человек оценивал сначала 45 расхождений с RuBERT, затем 55 совпадений. Прежние оценки и прогнозы были скрыты. Повторный проход зависел от первого.</p>
+<div class="scroll"><table><thead><tr><th>Ⅰ → Ⅱ</th><th>Негатив</th><th>Нейтрально</th><th>Позитив</th></tr></thead><tbody id="transitions"></tbody></table></div>
+<label>Публикации <select id="passFilter"><option>Все изменения</option><option>Появилось совпадение</option><option>Исчезло совпадение</option><option>Оба раза ошибка</option><option>Все 100</option></select></label>
+<p id="passCount"></p><div id="passList"></div></details></div>
+</details><div class="controls" id="passSwitch"><button>Первый проход</button><button>Повторный проход</button><button hidden>Из файла</button></div>
+<p id="channelSample"></p><p id="progressText"></p><progress id="progressBar" max="100"></progress>
+<div id="blindEditor"><h3 id="position"></h3><blockquote id="fragment"></blockquote>
+<div id="choices" class="controls" role="group" aria-label="Тональность"><button data-v="-1">Негативная</button><button data-v="0">Нейтральная</button><button data-v="1">Позитивная</button></div>
+<p id="selection" aria-live="polite"></p><div class="controls"><button id="prev">Назад</button><button id="next">Дальше</button><button id="unanswered">К первому без оценки</button><button id="finish" disabled>Зафиксировать оценки и сравнить</button></div></div>
+<div id="humanResults" hidden><details><summary>Подробные метрики и надёжность оценок</summary><p id="humanSupport"></p><div class="scroll"><table><thead><tr><th>Метод</th><th>Совпадения</th><th>Accuracy</th><th>Macro-F1</th><th>F1 негатив</th><th>F1 нейтр.</th><th>F1 позитив</th></tr></thead><tbody id="humanMetrics"></tbody></table></div><p>Macro-F1 — среднее F1 трёх классов. Если класс отсутствует и в ваших оценках, и в прогнозах метода, его F1 принят равным нулю.</p><h3>Надёжность оценок</h3><div class="scroll"><table><thead><tr><th>Метод</th><th>Accuracy · 95% ДИ</th><th>Macro-F1 · 95% ДИ</th></tr></thead><tbody id="bounds"></tbody></table></div>
+<h3>Разница Macro-F1</h3><div class="scroll"><table><thead><tr><th>Пара методов</th><th>Разница</th><th>95% ДИ</th><th>Интерпретация</th></tr></thead><tbody id="pairDiff"></tbody></table></div>
+<p>Парный бутстрэп, 2 000 повторов. В каждом канале посты выбираются с возвращением. Интервал от 2,5-го до 97,5-го процентиля отражает неопределённость внутри этих каналов. Если в него попадает ноль, однозначно выбрать победителя по этой выборке трудно.</p>
+<details><summary>Точность и полнота по классам</summary><div class="scroll"><table><thead><tr><th>Метод</th><th>Класс</th><th>Посты</th><th>Precision</th><th>Recall</th><th>F1</th></tr></thead><tbody id="classStats"></tbody></table></div><small>Прочерк означает, что для расчёта нет наблюдений.</small></details>
+<h3>Уверенность RuBERT и совпадения с вами</h3><div id="confidenceReport"></div></details><h3>Где ошиблась модель?</h3><label>Метод <select id="errorMethod"></select></label><p>Строки показывают вашу оценку, столбцы — прогноз метода. На диагонали стоят совпадения. Нажмите на число, чтобы прочитать соответствующие фрагменты.</p><div class="scroll" id="matrices"></div><div id="cellPosts"></div><h3>Сравнение по постам</h3><label><span><input id="onlyErrors" type="checkbox" checked> Только ошибки выбранного метода</span></label><div id="review"></div></div>
+<details><summary>Загрузить или сохранить оценки JSON</summary><div class="controls"><button id="saveLabels">Скачать мои оценки (JSON)</button><label>Открыть отдельную разметку<input id="restoreLabels" type="file" accept=".json"></label></div><small id="saveInfo" role="status"></small></details></section>
+<div id="dashboard" hidden>
+<div id="researchLinks"><button data-jump="variants18">Тональность</button><button data-jump="clusterPanel">Карта тем</button><button data-jump="morphTest">Лемматизация</button><button data-jump="modelPanel">Сравнение моделей</button><button data-jump="speedPanel">Скорость</button></div>
+<section class="iconTitle" id="watchPanel"><h2>Telegram API</h2><p>Запустите watch.cmd в папке проекта. Введите ключи и пройдите вход в консоли. Сборщик проверяет последние 100 текстовых сообщений каждого канала сразу и далее каждые 30 минут. Остановка — Ctrl+C в окне сборщика.</p><small id="syncHint">Для работы с архивом откройте start.cmd.</small></section>
+<section class="iconTitle" id="importPanel"><h2>Импорт JSON и база данных</h2><div id="health"></div><p id="storage">Локальный файл · SQLite доступна через start.cmd</p><div class="controls"><label class="fileArea">Загрузить публикации Telegram · JSON<input id="files" type="file" accept=".json" multiple></label><button id="archive">Мой архив</button><button id="real">Гродно · 3 месяца</button><button id="demo" hidden>Демо</button></div><p id="status" role="status"></p><details><summary>Как добавить канал</summary><p>Для сбора через Telegram API запустите collect.cmd из архива проекта. Выберите полученные файлы из папки exports. Для анализа новых публикаций моделью откройте мониторинг через start.cmd.</p><p>В Telegram Desktop откройте меню канала → «Экспорт истории чата». Выберите формат JSON и загрузите result.json. Можно добавлять несколько каналов и повторно загружать обновлённый экспорт. При запуске через start.cmd импорт сохраняется в SQLite. При открытии HTML напрямую данные доступны до закрытия страницы.</p></details></section>
+
+<section class="controls"><div id="emotionModel">Модель эмоций<strong>RuBERT-tiny2</strong></div><label id="toneMethod">Метод тональности<select id="method"><option value="bert">RuBERT-tiny</option><option value="dict">Словарь</option><option value="linear">TF-IDF + логрегрессия</option></select></label><label>Канал<select id="channel"></select></label><label>Тема<select id="topic"></select></label><label>С даты<input id="start" type="date"></label><label>По дату<input id="end" type="date"></label><button hidden id="word15"></button><button id="resetAll" title="Сбросить фильтры" aria-label="Сбросить фильтры"></button></section>
+<section><h2>Сводка за период</h2><p id="brief"></p> <small id="excelMessage"></small><p><small>В выгрузке учитываются фильтры. Для добавления групп сначала запустите сравнение моделей.</small></p></section>
+<section><h2>Сравнение каналов</h2><div id="channelCards"></div><div class="scroll"><table><thead><tr><th>Канал</th><th>Посты</th><th>Ведущая тема</th><th>Доля темы</th><th>Негатив</th><th>Нейтрально</th><th>Позитив</th></tr></thead><tbody id="channelsBody"></tbody></table></div><small>Доли рассчитаны внутри каждого канала для выбранной темы и периода.</small></section>
+<div id="kpis"><section><span class="statIcon" style="--icon:'\eaed';--color:#6650dc;--tint:#edeaff"></span>Публикации<div class="metricLine"><strong id="summaryTotal"></strong><canvas id="spark0" width="200" height="70" title="Динамика по неделям"></canvas></div></section><section><span class="statIcon" style="--icon:'\f1e9';--color:#377dd3;--tint:#e5f1ff"></span>Каналы<div class="metricLine"><strong id="summaryChannels"></strong><canvas id="spark1" width="200" height="70" title="Динамика по неделям"></canvas></div></section><section><span class="statIcon" style="--icon:'\eaf4';--color:#0a977a;--tint:#ddf8ef"></span>Доля позитива<div class="metricLine"><strong id="positiveTotal"></strong><canvas id="spark2" width="200" height="70" title="Динамика по неделям"></canvas></div></section><section><span class="statIcon" style="--icon:'\eaf6';--color:#d94d68;--tint:#ffeaef"></span>Доля негатива<div class="metricLine"><strong id="summaryNegative"></strong><canvas id="spark3" width="200" height="70" title="Динамика по неделям"></canvas></div></section></div>
+<section id="insights15"><h2>Активность и лексика</h2>
+<div class="fig15"><h3>Публикации по дням</h3><button id="allDays">Весь период</button><small id="span15"></small><div id="timeline15"></div><small id="ends15"></small></div>
+<div class="fig15"><h3>Активность по часам</h3><div class="scroll"><div id="heat15"></div></div><small id="hours15"></small></div>
+<div class="fig15"><h3>Ключевые слова</h3><div id="cloud15"></div><small>Размер слова отражает число публикаций. Формы слов объединены при наличии лемм. Нажмите на слово, чтобы отфильтровать выборку.</small></div>
+<div class="fig15"><h3>Рейтинг каналов</h3><div id="rank15"></div></div></section>
+<section id="emptyCharts" hidden>В выборке нет публикаций. Измените период или тему.</section>
+<div id="plots"><section class="tonesPanel"><div class="chartTop"><h2>Динамика тональности</h2><div id="toneMode" aria-label="Линии графика"><button style="--dot:#bbee8c" aria-pressed="true">Позитив</button><button style="--dot:#87a6d0">Нейтрально</button><button style="--dot:#ec987d">Негатив</button><button>Все</button></div></div><div class="plot"><canvas id="tones"></canvas></div></section>
+<section class="distribution"><h2>Тональность за период</h2><div class="ring"><canvas id="balance"></canvas><div class="ringCenter"><b id="ringTotal"></b>публикаций</div></div><div id="ringLegend"></div></section>
+<section class="topicPanel"><h2>Темы публикаций</h2><div id="topicList"></div><small>Нажмите на тему для фильтрации по ней.</small></section>
+<section class="volumePanel"><h2 id="volumeTitle"></h2><div class="plot"><canvas id="volume"></canvas></div></section></div>
+<section><h2>Всплески негатива</h2><p id="spikeInfo"></p><div id="spikeList"></div><small>Сигнал при Z ≥ 2 относительно четырёх предыдущих недель. Отсчёт по понедельникам, минимум пять постов за неделю. Неполные недели тоже учитываются. Это повод проверить тексты.</small></section>
+<section id="radarPanel"><h2>Эмоции каналов</h2><p id="emotionIntro"></p><div id="feelChoice" class="controls"></div><p id="feelSummary" aria-live="polite"></p><div class="plot" style="height:270px"><canvas id="radar15"></canvas></div><small id="radarNote"></small></section>
+<section class="iconTitle" id="emotionPanel"><h2>Эмоции по неделям</h2><div id="emotionTiles"></div><p id="emotionInfo"></p><div id="emotionPlot" class="plot" style="height:260px"><canvas id="emotionChart"></canvas></div><div id="emotionTags"></div><small>RuBERT-tiny2 · первые 320 символов. Это оценка эмоциональной окраски текста. Для просмотра фрагментов раскройте категорию.</small></section>
+<section id="variants18"><h2>Проверка вариантов RuBERT</h2>
+<small id="sample18"></small>
+<p>Первый проход. Сравнение обоих проходов доступно в разделе ручной разметки. Гибрид и настроенный ансамбль дали по 57 совпадений против 55 у исходной модели. По Macro-F1 лидирует seara. Выборка фиксирована, фильтры мониторинга на неё не влияют.</p>
+<div class="scroll"><table><thead><tr><th>Вариант</th><th>Accuracy</th><th>Macro-F1</th><th>К исходному</th><th>Исправлено</th><th>Новых ошибок</th></tr></thead><tbody id="runRows"></tbody></table></div>
+<small>Нажмите на название варианта для разбора ошибок. Показатели рассчитаны по сохранённой разметке Гродно.</small>
+<details id="inspect18"><summary id="runCaption"></summary><div id="runCases"></div></details>
+<details><summary>Как подбирались пороги и веса</summary><p>Каждый канал по очереди оставляли для проверки. На остальных четырёх выбирали параметры по средней Accuracy каналов, при равенстве — по средней Macro-F1. Порог задаётся множителем оценки нейтрального класса.</p>
+<div class="scroll"><table><thead><tr><th>Отложенный канал</th><th>Постов</th><th>Множитель</th><th>RuBERT / регрессия / словарь, %</th></tr></thead><tbody id="folds18"></tbody></table></div></details>
+<details><summary>Ограничения сравнения</summary><p>Оценивалась полярность событий. При разработке словаря пример со скидками уже был известен. Без двух связанных с ним основ результат гибрида снижается до 56%. Разница в два ответа не доказывает устойчивого улучшения. Это исследовательское сравнение на ранее изученной выборке.</p></details>
+</section>
+<section class="iconTitle" id="clusterPanel"><h2>Автоматические темы</h2><p>Похожие публикации собраны в группы. Раскройте группу, чтобы прочитать примеры постов.</p><details><summary>Настройки группировки</summary><label><span><input id="lemmaMode" type="checkbox" checked> Приводить слова к начальной форме · pymorphy3</span></label><small id="lemmaStatus"></small><label>Количество групп<select id="clusterCount"><option value="0">Авто · по силуэту</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></label><h3 id="silhouette"></h3><p id="candidates"></p><small>Силуэт от −1 до 1 показывает, насколько объекты ближе к своей группе, чем к соседней. Значения около нуля указывают на перекрытие групп.</small></details>
+<p id="scope"></p><div id="clusterList"></div><details><summary>Карта публикаций</summary><div id="mapPanel"><h3>Карта публикаций · PCA</h3><p>Цвет обозначает группу. Наведите на точку для предпросмотра или нажмите, чтобы прочитать пост. Две оси сохраняют только часть различий между текстами.</p><div class="plot" style="height:390px"><canvas id="pca"></canvas></div><article id="selectedPost"></article></div></details><small>TF-IDF и K-Means используют тексты текущей выборки. Названия составлены из слов с наибольшим весом в центре группы. Раскройте группу для чтения постов.</small></section>
+<section class="iconTitle" id="morphTest"><h2>Эффект лемматизации</h2><div class="controls"><label>Число групп K<select id="fixedK"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></label><button id="morphRun">Сравнить на одних постах</button></div><p id="morphNote"></p>
+<div class="scroll"><table><thead><tr><th>Признаки</th><th>Посты</th><th>Группы</th><th>Термины</th><th>Силуэт</th></tr></thead><tbody id="morphRows"></tbody></table></div></section>
+<section class="iconTitle" id="modelPanel"><h2>Сравнение TF-IDF и Sentence-BERT</h2><button id="compareModels">Сравнить модели</button><p id="experimentNote" role="status"></p>
+<div class="scroll"><table><thead><tr><th>Метод</th><th>Посты</th><th>K</th><th>Силуэт</th><th>Векторы, мс</th><th>Группировка и силуэт, мс</th></tr></thead><tbody id="compareResult"></tbody></table></div>
+<div id="semanticView" hidden><label>Карта и состав групп<select id="representation"><option value="sb">Sentence-BERT</option><option value="tf">TF-IDF</option></select></label><div class="plot" style="height:370px"><canvas id="semanticMap"></canvas></div><article id="semanticPost"></article><div id="semanticGroups"></div><small>Номера групп независимы для каждого метода. Подписи составлены по характерным словам постов группы.</small></div></section>
+<section><h2>Динамика по неделям</h2><p id="count"></p><div class="scroll"><table><thead><tr><th>С понедельника</th><th>Доля темы</th><th>Посты темы / все</th><th>Позитивные</th><th>Нейтральные</th><th>Негативные</th></tr></thead><tbody id="weeks"></tbody></table></div><small>Доля темы рассчитана от всех постов за неделю с учётом канала и дат. Тональность показана в процентах от постов выбранной темы.</small></section>
+<section><h2>Что изменилось за неделю</h2>
+<label>Сравнить с предыдущей календарной неделей<select id="compareWeek"></select></label>
+<p id="weekNote"></p><div id="weekBody"><div class="scroll"><table><thead><tr><th>Показатель</th><th id="older"></th><th id="newer"></th><th>Изменение</th></tr></thead><tbody id="changes"></tbody></table></div>
+<h3>Какие фразы стали встречаться чаще</h3><p>До восьми пар соседних слов с наибольшим ростом доли публикаций. Используется стоп-лист для типовых фраз. Учитываются русские слова от четырёх букв и минимум два поста за выбранную неделю. Раскройте фразу, чтобы проверить контекст.</p><div id="phraseTrends"></div><details id="weekDetails"><summary>Публикации за обе недели</summary><div id="weekPosts"></div></details></div></section>
+
+<section class="iconTitle" id="speedPanel"><h2>Скорость анализа</h2><p>100 одинаковых фрагментов из встроенной выборки вне контрольных 100. Медиана пяти запусков после прогрева. Словарь и регрессия работают в браузере, RuBERT — на CPU сервера. Загрузка весов и передача данных исключены.</p>
+<button id="runBenchmark">Измерить скорость</button><p id="benchStatus" role="status"></p><table><thead><tr><th>Метод</th><th>100 постов, мс</th><th>На пост, мс</th></tr></thead><tbody id="timings"></tbody></table></section>
+<section class="iconTitle" id="feedPanel"><h2>Публикации</h2><label>Поиск в текущей выборке<input type="search" id="searchFeed" placeholder="Например, метро"></label><p id="feedSize"></p><p>Уверенность RuBERT — максимальный вес после softmax. Оценка не откалибрована и может быть высокой даже при ошибке.</p><div id="posts"></div><button id="more">Показать ещё</button></section>
+<section id="methodInfo"><details><summary>Как устроен анализ</summary><p>RuBERT-tiny-sentiment-balanced — предобученная модель трёхклассовой тональности. Используется квантованная ONNX-версия, выбирается класс с максимальным выходом. В проект включены рассчитанные прогнозы для всех публикаций с текстом за три месяца с 14 сентября по 14 декабря 2026 года по времени Гродно. Альбомы объединены, публикации без текста исключены. Для анализа использованы первые 320 символов. Для новых экспортов запускайте приложение через start.cmd. Метод тональности применяется к первым 320 символам, теме доступен весь импортированный текст. Для встроенной выборки сохранено начало публикации и ссылка на оригинал.</p><p>Для тематики используется сравнение векторов частот слов с профилями четырёх городских тем по косинусному сходству. Для учёта словоформ берутся первые пять букв. При отсутствии совпадений или равенстве лучших оценок пост получает метку «Прочее». Тональность определяется по балансу оценочной лексики с учётом частицы «не» перед словом. Такой базовый метод может ошибаться на иронии, цитатах и неоднозначных словах.</p></details></section></div></main>
+<script type="text/javascript">/* chart-library */</script>
+<script type="text/javascript">/* excel-library */
+</script>
+<script type="application/json" id="embeddings">/* embeddings */</script>
+<script type="application/json" id="languageData">/* feature-data */</script>
+<!-- linearModel -->
+<!-- dataset -->
+<script>
+"use strict";
+/* application */
+</script></html>
