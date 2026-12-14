@@ -43,3 +43,7 @@ python server.py
 [RuBERT для тональности](https://huggingface.co/onnx-community/rubert-tiny-sentiment-balanced-ONNX), [RuBERT-tiny2 для эмоций](https://huggingface.co/ttempaa/rubert-tiny2-russian-emotion-detection-ONNX), [MiniLM](https://huggingface.co/Xenova/paraphrase-multilingual-MiniLM-L12-v2). Для регрессии использована [выборка MonoHime](https://huggingface.co/datasets/MonoHime/ru_sentiment_dataset). Источники фрагментов — открытые Telegram-каналы vgrby, grodnonewsby, trkgrodno, grodnoplus и newgrodno. Права на публикации принадлежат их правообладателям.
 
 При разработке кода, отладке, тестировании и подготовке документации применялся OpenAI Codex. Оценки контрольных публикаций выставлены вручную.
+
+## Лицензии сторонних компонентов
+
+В папке [licenses](licenses/) собраны условия использования [Chart.js](licenses/Chart-LICENSE.md), [ExcelJS](licenses/ExcelJS-LICENSE.txt), [иконок](licenses/Icons-LICENSE.txt) и [шрифта Inter](licenses/Inter-LICENSE.txt).
