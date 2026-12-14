@@ -39,5 +39,6 @@ html = html.replace("/* feature-data */", (src/"quarter-features.json").read_tex
 html = html.replace("/* local-fonts */", (src/"fonts.css").read_text("utf8"))
 html = html.replace("</style>", (src/"glass.css").read_text("utf-8-sig")+"\n</style>", 1)
 temporary = page.with_suffix(".tmp")
-temporary.write_text(html, "utf8")
+temporary.write_bytes(html.encode("utf8"))
 temporary.replace(page)
+
